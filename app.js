@@ -546,71 +546,119 @@ window.addEventListener("beforeunload",e=>{
     e.returnValue = true;
   }
 });
-$("export").onclick = async () => {
-  if (!list().length) return message("ビークルを追加してください");
-  const {width,height,rows,arrows,x,y,w,index} = layout(true);
-  const category = tabs[tab];
-  const items = list().map(v=>({...v}));
-  const canvas = element("canvas");
-  const ratio = Math.min(2,15000/(height+45),Math.sqrt(26000000/(width*(height+45))));
-  canvas.width = Math.ceil(width*ratio);
-  canvas.height = Math.ceil((height+45)*ratio);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(ratio,ratio);
+function drawExportGrid(ctx, grid) {
+  const {width, height, rows, y, arrows} = grid;
   ctx.fillStyle = "#101820";
-  ctx.fillRect(0,0,width,height+45);
-  ctx.fillStyle = "#57bdff";
-  ctx.font = "bold 21px sans-serif";
-  ctx.fillText("StormTechTree   /   "+category,22,40);
-  ctx.font = "14px sans-serif";
-  ctx.fillStyle = "#b1c3d0";
-  ctx.fillText("非公式",width-64,40);
-  ctx.translate(0,45);
-  for (let i=0;i<rows.length;i++) {
-    if (rows[i].row) continue;
-    ctx.fillStyle = "#354551";
-    ctx.fillRect(15,y(i)-30,width-30,1);
-    ctx.fillStyle = "#c1d3df";
-    ctx.font = "bold 17px sans-serif";
-    ctx.fillText("Rank "+ranks[rows[i].rank],20,y(i)+52);
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#263542";
+  for (let top = 6; top < height; top += 13) {
+    for (let left = 6; left < width; left += 13) {
+      ctx.fillRect(left, top, 1.3, 1.3);
+    }
   }
+
+  rows.forEach(({rank, row}, i) => {
+    if (row) return;
+    if (i) {
+      ctx.fillStyle = "#354857";
+      ctx.fillRect(14, y(i) - 30, width - 28, 1);
+    }
+    ctx.save();
+    ctx.translate(20, y(i) + 16);
+    ctx.transform(1, 0, -0.25, 1, 0, 0);
+    ctx.fillStyle = "#233340";
+    ctx.fillRect(0, 0, 102, 30);
+    const silver = ctx.createLinearGradient(0, 0, 32, 30);
+    silver.addColorStop(0, "#e1f1fc");
+    silver.addColorStop(1, "#839ba9");
+    ctx.fillStyle = silver;
+    ctx.fillRect(0, 0, 33, 30);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#14202b";
+    ctx.font = '900 16px "Segoe UI", sans-serif';
+    ctx.fillText(ranks[rank], 16.5, 15, 27);
+    ctx.fillStyle = "#e2edf6";
+    ctx.font = '600 14px "Segoe UI", sans-serif';
+    ctx.fillText("Rank " + ranks[rank], 67, 15, 59);
+    ctx.restore();
+  });
+
   ctx.strokeStyle = "#76bcf3";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = "round";
   for (const {points} of arrows) {
     ctx.beginPath();
-    points.forEach(point=>ctx.lineTo(...point));
+    points.forEach(point => ctx.lineTo(...point));
     ctx.stroke();
   }
+}
+
+function drawExportCard(ctx, v, img, grid) {
+  const {x, y, w, index} = grid;
+  ctx.save();
+  ctx.translate(x(v.col), y(index(v)));
+  const surface = ctx.createLinearGradient(0, 0, w, 92);
+  surface.addColorStop(0, "#24333f");
+  surface.addColorStop(1, "#19232d");
+  ctx.beginPath();
+  ctx.roundRect(0, 0, w, 92, 6);
+  ctx.fillStyle = surface;
+  ctx.shadowColor = "#0005";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#546a7b";
+  ctx.stroke();
+
+  if (img) {
+    const factor = Math.min(108 / img.width, 82 / img.height);
+    const iw = img.width * factor, ih = img.height * factor;
+    ctx.drawImage(img, 60 - iw / 2, 46 - ih / 2, iw, ih);
+  }
+  const left = img ? 120 : 16;
+  const available = w - left - 12;
+  ctx.fillStyle = "#f3f7fc";
+  ctx.font = '700 16px "Segoe UI", "Yu Gothic UI", sans-serif';
+  ctx.fillText(title(v), left, 30, available);
+  ctx.fillStyle = "#b1c3d0";
+  ctx.font = '13px "Segoe UI", "Yu Gothic UI", sans-serif';
+  ctx.fillText(v.type, left, 52, available);
+  ctx.fillStyle = "#57bdff";
+  ctx.font = "bold 14px Consolas, monospace";
+  ctx.textAlign = "right";
+  ctx.fillText("BR " + v.br.toFixed(1), w - 12, 77);
+  ctx.restore();
+}
+
+$("export").onclick = async () => {
+  if (!list().length) return message("ビークルを追加してください");
+  const grid = layout(true);
+  const {width, height} = grid;
+  const category = tabs[tab];
+  const items = list().map(v => ({...v}));
+  const canvas = element("canvas");
+  const ratio = Math.min(2, 15000 / height, Math.sqrt(26000000 / (width * height)));
+  canvas.width = Math.ceil(width * ratio);
+  canvas.height = Math.ceil(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  ctx.imageSmoothingQuality = "high";
+  drawExportGrid(ctx, grid);
   try {
-    if (items.some(v=>typeof v.image==="number")) await atlas.decode();
+    if (items.some(v => typeof v.image === "number")) await atlas.decode();
     for (const v of items) {
-      ctx.save();
-      ctx.translate(x(v.col),y(index(v)));
-      ctx.fillStyle = "#20303c";
-      ctx.strokeStyle = "#526979";
-      ctx.beginPath();
-      ctx.roundRect(0,0,w,92,7);
-      ctx.fill();
-      ctx.stroke();
-      if (v.image!==null) {
-        const img = typeof v.image==="string" ? await loadImage(v.image) : picture(v);
-        const factor = Math.min(105/img.width,86/img.height);
-        const iw = img.width*factor, ih = img.height*factor;
-        ctx.drawImage(img,57-iw/2,46-ih/2,iw,ih);
-      }
-      ctx.fillStyle = "white";
-      ctx.font = "bold 17px sans-serif";
-      const left = v.image === null ? 16 : 117;
-      ctx.fillText(title(v),left,30,w-left-11);
-      ctx.fillStyle = "#b1c3d0";
-      ctx.font = "14px sans-serif";
-      ctx.fillText(v.type,left,54,w-left-11);
-      ctx.fillStyle = "#57bdff";
-      ctx.font = "bold 14px monospace";
-      ctx.fillText("BR "+v.br.toFixed(1),w-68,77);
-      ctx.restore();
+      let img = null;
+      if (typeof v.image === "string") img = await loadImage(v.image);
+      else if (v.image !== null) img = picture(v);
+      drawExportCard(ctx, v, img, grid);
     }
-    canvas.toBlob(blob=>blob ? download(blob,"StormTechTree-"+category+".png") : message("PNG生成に失敗しました"));
+    canvas.toBlob(blob => {
+      if (blob) download(blob, "StormTechTree-" + category + ".png");
+      else message("PNG生成に失敗しました");
+    });
   } catch {
     message("書き出しに失敗しました。画像を確認してください");
   }
