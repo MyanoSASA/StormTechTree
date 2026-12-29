@@ -223,9 +223,11 @@ function layout(print = false) {
   const rows = [];
   const cells = new Map();
   for (const v of list()) cells.set(order(v)*columns+v.col,v);
-  for (let rank=0;rank<count;rank++) {
-    const last = Math.max(0,...list().filter(v=>v.rank===rank).map(v=>v.row));
-    for (let row=0;row<=last;row++) rows.push({rank,row});
+  for (let rank = 0; rank < count; rank++) {
+    const vehicles = list().filter(v => v.rank === rank);
+    if (print && vehicles.length === 0) continue;
+    const last = Math.max(0, ...vehicles.map(v => v.row));
+    for (let row = 0; row <= last; row++) rows.push({rank, row});
   }
   const step = print ? 290 : Math.max(220,Math.min(330,($("viewport").clientWidth-122)/cols));
   const gap = Math.round(step*.1);
