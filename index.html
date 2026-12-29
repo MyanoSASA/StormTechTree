@@ -31,6 +31,7 @@
         <button id="redo" data-icon="redo" aria-label="やり直す" title="やり直す (Ctrl+Y)"><span>やり直す</span></button>
         <button id="add" class="accent" data-icon="plus">ビークル追加</button>
         <button id="link" data-icon="link" aria-pressed="false">接続</button>
+        <button id="shift" aria-haspopup="dialog" title="ランクオフセット">ランク移動</button>
         <div class="zoom">
           <button id="minus" data-icon="minus" aria-label="縮小"></button>
           <button id="reset" title="等倍に戻す">100%</button>
@@ -73,6 +74,23 @@
     <button id="license" aria-haspopup="dialog">MIT License</button>
     <a href="terms.html" target="_blank" rel="noopener">利用規約・免責事項・プライバシー</a>
   </footer>
+  <dialog id="shiftDialog" aria-labelledby="shiftTitle">
+    <h2 id="shiftTitle">ランクオフセット</h2>
+    <label>対象
+      <select id="shiftScope">
+        <option value="current">現在のツリー</option>
+        <option value="all">すべてのツリー</option>
+      </select>
+    </label>
+    <label>移動量
+      <select id="shiftAmount"></select>
+    </label>
+    <p id="shiftPreview" aria-live="polite"></p>
+    <div class="row">
+      <button id="shiftCancel">キャンセル</button>
+      <button id="shiftApply" class="accent">一括移動</button>
+    </div>
+  </dialog>
   <dialog id="notice" aria-labelledby="notice-title">
     <h2 id="notice-title">ライセンス表記</h2>
     <p><strong>StormTechTree</strong>　© 2026 Myano</p>

@@ -93,7 +93,7 @@ $("redo").onclick = () => restore(forward,back);
 $("license").onclick = () => $("notice").showModal();
 $("dismiss").onclick = () => $("notice").close();
 document.addEventListener("keydown", e => {
-  if ($("notice").open) return;
+  if ($("notice").open || $("shiftDialog").open) return;
   if (e.key === "Escape") {
     document.body.classList.remove("editing");
     linking = false;
@@ -322,6 +322,70 @@ function options(id, entries, value) {
   $(id).replaceChildren(...entries.map(([key,label]) => new Option(label,key)));
   $(id).value = value;
 }
+function shiftTargets() {
+  return trees.filter((items, i) => i === tab || $("shiftScope").value === "all").flat();
+}
+
+function previewShift() {
+  const items = shiftTargets();
+  const delta = Number($("shiftAmount").value);
+  $("shiftApply").disabled = !delta;
+  if (!items.length) {
+    $("shiftPreview").textContent = "対象のツリーにビークルがありません。";
+    return;
+  }
+  if ($("shiftAmount").options.length === 1) {
+    $("shiftPreview").textContent = "Rank I と XII が使用中のため、一括移動できません。";
+    return;
+  }
+  const lines = [];
+  trees.forEach((group, i) => {
+    if (!group.length || (i !== tab && $("shiftScope").value !== "all")) return;
+    const values = group.map(v => v.rank);
+    const first = Math.min(...values);
+    const last = Math.max(...values);
+    const range = offset => first === last
+      ? ranks[first + offset]
+      : ranks[first + offset] + "〜" + ranks[last + offset];
+    lines.push(tabs[i] + "（" + group.length + "台）　" + range(0) + " → " + range(delta));
+  });
+  $("shiftPreview").textContent = lines.join("\n");
+}
+
+function configureShift() {
+  const values = shiftTargets().map(v => v.rank);
+  const min = values.length ? -Math.min(...values) : 0;
+  const max = values.length ? ranks.length - 1 - Math.max(...values) : 0;
+  const entries = [];
+  for (let delta = min; delta <= max; delta++) {
+    entries.push([delta, delta > 0 ? "+" + delta : String(delta)]);
+  }
+  options("shiftAmount", entries, 0);
+  $("shiftAmount").disabled = entries.length === 1;
+  previewShift();
+}
+
+$("shift").onclick = () => {
+  $("shiftScope").value = "current";
+  $("shiftScope").options[0].textContent = tabs[tab] + "（現在のツリー）";
+  configureShift();
+  $("shiftDialog").showModal();
+};
+$("shiftScope").onchange = configureShift;
+$("shiftAmount").onchange = previewShift;
+$("shiftCancel").onclick = () => $("shiftDialog").close();
+$("shiftApply").onclick = () => {
+  const delta = Number($("shiftAmount").value);
+  const items = shiftTargets();
+  if (!delta || !items.length || !items.every(v => integer(v.rank + delta, ranks.length - 1))) return;
+  checkpoint();
+  for (const v of items) v.rank += delta;
+  $("shiftDialog").close();
+  render();
+  document.querySelector(".card.active")?.scrollIntoView({block:"nearest", inline:"nearest"});
+  message(items.length + "台のランクを移動しました");
+};
+
 function render() {
   document.querySelectorAll("nav button").forEach((el,i)=>el.setAttribute("aria-pressed",tab===i));
   $("undo").disabled = !back.length;
