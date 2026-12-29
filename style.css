@@ -36,9 +36,10 @@ h1 img { width: 2.25em; height: 1.5em; }
 .brand-accent { color: var(--accent); }
 footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 0 12px;
   color: var(--muted);
   font-size: 12px;
   padding-bottom: 4px;
@@ -49,7 +50,8 @@ footer {
   background: transparent;
   padding: 5px 0;
 }
-#license:hover, dialog a { color: var(--accent); text-decoration: underline; }
+footer a { color: inherit; padding: 5px 0; text-underline-offset: 3px; }
+#license:hover, footer a:hover, dialog a { color: var(--accent); text-decoration: underline; }
 dialog {
   width: min(510px,94vw);
   background: var(--panel);
