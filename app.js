@@ -455,21 +455,8 @@ async function importPicture(file, target) {
     URL.revokeObjectURL(url);
   }
 }
-$("choose").onclick = async () => {
-  const target = current();
-  if (window.showOpenFilePicker) {
-    try {
-      const [handle] = await window.showOpenFilePicker({
-        id:"vehicle-images",
-        types:[{description:"画像",accept:{"image/png":[".png"],"image/jpeg":[".jpg",".jpeg"],"image/webp":[".webp"]}}]
-      });
-      return await importPicture(await handle.getFile(),target);
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-  }
-  $("picture").click();
-};
+// Only read the selected image. File System Access handles can be blocked in AppData.
+$("choose").onclick = () => $("picture").click();
 $("picture").onchange = e => {
   importPicture(e.target.files[0],current());
   e.target.value = "";
