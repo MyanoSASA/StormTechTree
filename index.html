@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>StormTechTree | 非公式技術ツリーエディタ</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>
+      <img src="logo.svg" alt="" width="40" height="40">
+      <span>Storm<span class="brand-accent">TechTree</span></span>
+    </h1>
+    <span class="subtitle">非公式技術ツリーエディタ</span>
+    <div class="actions">
+      <button id="fresh" data-icon="new">新規</button>
+      <button id="open" data-icon="folder">開く</button>
+      <button id="save" data-icon="save" title="全ツリーをJSONで保存">保存</button>
+      <button id="export" data-icon="export" title="選択中のツリーをPNGで出力">書き出し</button>
+    </div>
+  </header>
+  <nav aria-label="ツリー"></nav>
+  <main>
+    <section>
+      <div class="bar">
+        <button id="undo" data-icon="undo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><span>元に戻す</span></button>
+        <button id="redo" data-icon="redo" aria-label="やり直す" title="やり直す (Ctrl+Y)"><span>やり直す</span></button>
+        <button id="add" class="accent" data-icon="plus">ビークル追加</button>
+        <button id="link" data-icon="link" aria-pressed="false">接続</button>
+        <div class="zoom">
+          <button id="minus" data-icon="minus" aria-label="縮小"></button>
+          <button id="reset" title="等倍に戻す">100%</button>
+          <button id="plus" data-icon="plus" aria-label="拡大"></button>
+        </div>
+        <button id="expand" data-icon="expand" title="詳細の表示切替" aria-label="詳細の表示切替"></button>
+      </div>
+      <div id="hint" hidden></div>
+      <div id="viewport"><div id="tree"></div></div>
+    </section>
+    <aside>
+      <h2><span data-icon="car"></span>ビークル詳細<button id="close" data-icon="close" aria-label="詳細を閉じる"></button></h2>
+      <p id="empty">空き枠の「＋」からビークルを追加できます。</p>
+      <div id="editor">
+        <div id="preview"></div>
+        <div class="row">
+          <button class="accent" id="choose" data-icon="image">画像を選択</button>
+          <button id="path" title="ビークルフォルダのパスをコピー">パスをコピー</button>
+          <button id="clear" data-icon="close" aria-label="画像を削除" title="画像を削除"></button>
+        </div>
+        <label>名称<input id="name" maxlength="48"></label>
+        <div class="pair">
+          <label>種別<select id="type"></select><input id="custom" hidden aria-label="独自の種別" maxlength="32" placeholder="自由入力"></label>
+          <label>BR<input id="br" type="number" min="0" max="99.9" step="0.1"></label>
+        </div>
+        <div class="pair placement">
+          <label>ランク<select id="rank"></select></label>
+          <label>段<select id="row"></select></label>
+          <label>列<select id="col"></select></label>
+        </div>
+        <label>前提ビークルを追加<select id="parent"></select></label>
+        <div id="connections"></div>
+        <label>メモ<textarea id="notes" rows="3" maxlength="2000"></textarea></label>
+        <button id="remove" data-icon="trash">ビークルを削除</button>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <span>© 2026 Myano</span>
+    <button id="license" aria-haspopup="dialog">MIT License・ライセンス表記</button>
+  </footer>
+  <dialog id="notice" aria-labelledby="notice-title">
+    <h2 id="notice-title">ライセンス表記</h2>
+    <p><strong>StormTechTree</strong>　© 2026 Myano</p>
+    <p>ソースコードは MIT License で公開しています。著作権表示と許諾表示を残すことで、商用利用、改変、再配布ができます。本ソフトウェアは無保証です。</p>
+    <p><a href="LICENSE.txt" target="_blank" rel="noopener">MIT License の原文を開く（英語）</a></p>
+    <h3>画像と作成したツリー</h3>
+    <p>読み込んだ画像や作成したツリーに、このソフトウェアのライセンスが自動で適用されることはありません。公開時は各素材の利用条件をご確認ください。</p>
+    <p>StormTechTree は非公式のファンツールです。ゲームの開発元・販売元とは関係ありません。各名称・商標はそれぞれの権利者に帰属します。</p>
+    <button id="dismiss" class="accent" autofocus>閉じる</button>
+  </dialog>
+  <input hidden type="file" id="project" accept=".json">
+  <input hidden type="file" id="picture" accept="image/png,image/jpeg,image/webp">
+  <output hidden role="status"></output>
+</body>
+</html>

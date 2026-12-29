@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 96">
+  <title>StormTechTree</title>
+  <defs>
+    <linearGradient id="wing" x2="0" y2="1">
+      <stop stop-color="#e0f5ff"/>
+      <stop offset=".36" stop-color="#5cc4ff"/>
+      <stop offset="1" stop-color="#146ac5"/>
+    </linearGradient>
+    <g id="feathers" fill="url(#wing)">
+      <path d="M0 9 56 21 48 36 14 26Z"/>
+      <path d="M19 34 45 42 41 50 53 50 49 58 30 49Z"/>
+      <path d="M35 57 52 65 47 74Z"/>
+    </g>
+  </defs>
+  <use href="#feathers"/>
+  <use href="#feathers" transform="translate(144) scale(-1 1)"/>
+  <path fill="#f3faff" d="M70 3H99L73 36H96L47 94 64 49H46Z"/>
+  <path fill="#3eb1ff" d="M64 49 96 36 47 94Z"/>
+  <path fill="#1867be" d="M64 49 74 45 47 94Z"/>
+</svg>
